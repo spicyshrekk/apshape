@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Action Potential Shape Activity</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: linear-gradient(to bottom right, #eff6ff, #e0e7ff);
+            min-height: 100vh;
+            padding: 24px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        h1 {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+        h3 {
+            font-size: 18px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 12px;
+        }
+        h4 {
+            font-weight: bold;
+            color: #1f2937;
+        }
+        p {
+            color: #6b7280;
+            margin-bottom: 16px;
+        }
+        .condition-section {
+            background: #eff6ff;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+        .condition-section label {
+            display: block;
+            font-size: 14px;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 8px;
+        }
+        .condition-section select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #93c5fd;
+            border-radius: 8px;
+            background: white;
+            color: #1f2937;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        .condition-description {
+            font-size: 14px;
+            color: #6b7280;
+            font-style: italic;
+            margin-top: 8px;
+        }
+        .shapes-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+        .shape-card {
+            background: white;
+            border: 2px solid #d1d5db;
+            border-radius: 8px;
+            padding: 12px;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        .shape-card:hover {
+            border-color: #60a5fa;
+        }
+        .shape-name {
+            font-size: 12px;
+            font-weight: 600;
+            text-align: center;
+            margin-top: 8px;
+        }
+        .shape-width {
+            font-size: 11px;
+            color: #6b7280;
+            text-align: center;
+        }
+        .placement-section {
+            background: linear-gradient(to right, #faf5ff, #fce7f3);
+            padding: 24px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+        }
+        .compartments-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+        .compartment-card {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            border: 4px solid #d1d5db;
+        }
+        .compartment-card.correct {
+            border-color: #10b981;
+        }
+        .compartment-card.incorrect {
+            border-color: #ef4444;
+        }
+        .compartment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .status-badge {
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .status-badge.correct {
+            color: #059669;
+        }
+        .status-badge.incorrect {
+            color: #dc2626;
+        }
+        .diagram-container {
+            height: 128px;
+            background: #f9fafb;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+        }
+        .compartment-card select {
+            width: 100%;
+            padding: 8px;
+            border: 2px solid #d1d5db;
+            border-radius: 4px;
+            background: white;
+            font-size: 14px;
+        }
+        .preview-container {
+            margin-top: 12px;
+            padding: 8px;
+            background: #f9fafb;
+            border-radius: 4px;
+        }
+        .button-container {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+        button {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.2s;
+            font-size: 14px;
+        }
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+        .btn-primary:disabled {
+            background: #d1d5db;
+            color: #9ca3af;
+            cursor: not-allowed;
+        }
+        .btn-secondary {
+            background: #4b5563;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #374151;
+        }
+        .findings-box {
+            margin-top: 24px;
+            background: #f0fdf4;
+            border: 2px solid #86efac;
+            border-radius: 8px;
+            padding: 16px;
+        }
+        .findings-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+        .findings-icon {
+            color: #059669;
+            flex-shrink: 0;
+            margin-top: 4px;
+        }
+        .findings-title {
+            font-weight: bold;
+            color: #065f46;
+            margin-bottom: 8px;
+        }
+        .findings-list {
+            font-size: 14px;
+            color: #064e3b;
+            list-style-position: inside;
+        }
+        .findings-list li {
+            margin-bottom: 4px;
+        }
+        @media (max-width: 768px) {
+            .shapes-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .compartments-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const RotateCcw = ({ size = 18 }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M1 4v6h6M23 20v-6h-6"/>
+                <path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/>
+            </svg>
+        );
+
+        const Info = ({ size = 24 }) => (
+            <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="16" x2="12" y2="12"/>
+                <line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+        );
+
+        const APShapeActivity = () => {
+          const [selectedCondition, setSelectedCondition] = useState('prototypical');
+          const [placements, setPlacements] = useState({
+            soma: null,
+            proximal: null,
+            distal: null
+          });
+          const [showAnswers, setShowAnswers] = useState(false);
+
+          const conditions = {
+            prototypical: {
+              name: "Prototypical (Textbook)",
+              description: "Standard AP shape as typically shown in textbooks",
+              correctAnswers: {
+                soma: "medium",
+                proximal: "medium",
+                distal: "medium"
+              }
+            },
+            baseline: {
+              name: "Baseline (Study Finding)",
+              description: "Normal physiological conditions from Sabater et al. study",
+              correctAnswers: {
+                soma: "wide",
+                proximal: "wide",
+                distal: "sharp"
+              }
+            },
+            highFreq: {
+              name: "High Frequency Train (20 Hz)",
+              description: "During repetitive firing at 20 Hz",
+              correctAnswers: {
+                soma: "wider",
+                proximal: "wider",
+                distal: "sharp"
+              }
+            },
+            kvBlock: {
+              name: "Kv Channel Block (+ 4-AP)",
+              description: "With voltage-gated K+ channel antagonist",
+              correctAnswers: {
+                soma: "wider",
+                proximal: "wider",
+                distal: "veryWide"
+              }
+            },
+            kvBlockTrain: {
+              name: "Kv Block + 20 Hz Train",
+              description: "Combined 4-AP and high frequency stimulation",
+              correctAnswers: {
+                soma: "veryWide",
+                proximal: "veryWide",
+                distal: "veryWide"
+              }
+            }
+          };
+
+          const apShapes = {
+            sharp: {
+              name: "Sharp AP",
+              width: "~1.5 ms",
+              path: "M 20 80 L 30 80 L 35 10 L 38 80 L 60 80",
+              color: "#10b981"
+            },
+            medium: {
+              name: "Medium AP",
+              width: "~1.7 ms",
+              path: "M 20 80 L 30 80 L 35 10 L 40 80 L 60 80",
+              color: "#3b82f6"
+            },
+            wide: {
+              name: "Wide AP",
+              width: "~1.9 ms",
+              path: "M 20 80 L 28 80 L 35 10 L 42 80 L 60 80",
+              color: "#f59e0b"
+            },
+            wider: {
+              name: "Wider AP",
+              width: "~2.3 ms",
+              path: "M 20 80 L 26 80 L 35 10 L 45 80 L 60 80",
+              color: "#ef4444"
+            },
+            veryWide: {
+              name: "Very Wide AP",
+              width: "~2.8 ms",
+              path: "M 20 80 L 24 80 L 35 10 L 48 80 L 60 80",
+              color: "#dc2626"
+            }
+          };
+
+          const handleShapeSelect = (location, shape) => {
+            setPlacements(prev => ({
+              ...prev,
+              [location]: shape
+            }));
+          };
+
+          const checkAnswers = () => {
+            setShowAnswers(true);
+          };
+
+          const reset = () => {
+            setPlacements({
+              soma: null,
+              proximal: null,
+              distal: null
+            });
+            setShowAnswers(false);
+          };
+
+          const isCorrect = (location) => {
+            if (!showAnswers) return null;
+            const correct = conditions[selectedCondition].correctAnswers[location];
+            return placements[location] === correct;
+          };
+
+          const allPlaced = placements.soma && placements.proximal && placements.distal;
+
+          const compartmentData = [
+            {
+              key: 'soma',
+              title: 'Soma',
+              diagram: (
+                <svg viewBox="0 0 120 120" style={{ width: '100%', height: '100%' }}>
+                  <circle cx="60" cy="60" r="40" fill="#e0e7ff" stroke="#6366f1" strokeWidth="3"/>
+                  <text x="60" y="66" textAnchor="middle" style={{ fontSize: '12px', fontWeight: 600 }} fill="#4338ca">
+                    Cell Body
+                  </text>
+                </svg>
+              )
+            },
+            {
+              key: 'proximal',
+              title: 'Proximal Axon',
+              diagram: (
+                <svg viewBox="0 0 120 120" style={{ width: '100%', height: '100%' }}>
+                  <line x1="10" y1="60" x2="110" y2="60" stroke="#6366f1" strokeWidth="8"/>
+                  <text x="60" y="90" textAnchor="middle" style={{ fontSize: '12px', fontWeight: 600 }} fill="#4338ca">
+                    &lt; 100 μm
+                  </text>
+                </svg>
+              )
+            },
+            {
+              key: 'distal',
+              title: 'Distal Axon',
+              diagram: (
+                <svg viewBox="0 0 120 120" style={{ width: '100%', height: '100%' }}>
+                  <line x1="10" y1="60" x2="110" y2="60" stroke="#6366f1" strokeWidth="8"/>
+                  <circle cx="100" cy="60" r="8" fill="#8b5cf6"/>
+                  <circle cx="95" cy="55" r="6" fill="#8b5cf6"/>
+                  <circle cx="95" cy="65" r="6" fill="#8b5cf6"/>
+                  <text x="60" y="90" textAnchor="middle" style={{ fontSize: '12px', fontWeight: 600 }} fill="#4338ca">
+                    &gt; 450 μm
+                  </text>
+                </svg>
+              )
+            }
+          ];
+
+          return (
+            <div className="container">
+              <div className="card">
+                <h1>Action Potential Shape Activity</h1>
+                <p>Place the correct AP shapes in each cellular compartment based on the given condition</p>
+
+                <div className="condition-section">
+                  <label>Select Condition:</label>
+                  <select
+                    value={selectedCondition}
+                    onChange={(e) => {
+                      setSelectedCondition(e.target.value);
+                      reset();
+                    }}
+                  >
+                    {Object.entries(conditions).map(([key, cond]) => (
+                      <option key={key} value={key}>
+                        {cond.name}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="condition-description">
+                    {conditions[selectedCondition].description}
+                  </p>
+                </div>
+
+                <div>
+                  <h3>Available AP Shapes:</h3>
+                  <div className="shapes-grid">
+                    {Object.entries(apShapes).map(([key, shape]) => (
+                      <div key={key} className="shape-card">
+                        <svg viewBox="0 0 80 90" style={{ width: '100%', height: '80px' }}>
+                          <path
+                            d={shape.path}
+                            stroke={shape.color}
+                            strokeWidth="3"
+                            fill="none"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                          <line x1="20" y1="80" x2="60" y2="80" stroke="#999" strokeWidth="1"/>
+                        </svg>
+                        <p className="shape-name">{shape.name}</p>
+                        <p className="shape-width">{shape.width}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="placement-section">
+                  <h3>Place AP Shapes in Each Compartment:</h3>
+                  
+                  <div className="compartments-grid">
+                    {compartmentData.map(({ key, title, diagram }) => (
+                      <div 
+                        key={key} 
+                        className={`compartment-card ${
+                          isCorrect(key) === true ? 'correct' : 
+                          isCorrect(key) === false ? 'incorrect' : ''
+                        }`}
+                      >
+                        <div className="compartment-header">
+                          <h4>{title}</h4>
+                          {showAnswers && isCorrect(key) !== null && (
+                            <span className={`status-badge ${isCorrect(key) ? 'correct' : 'incorrect'}`}>
+                              {isCorrect(key) ? '✓ Correct' : '✗ Incorrect'}
+                            </span>
+                          )}
+                        </div>
+                        
+                        <div className="diagram-container">
+                          {diagram}
+                        </div>
+
+                        <select
+                          value={placements[key] || ''}
+                          onChange={(e) => handleShapeSelect(key, e.target.value)}
+                        >
+                          <option value="">Select AP shape...</option>
+                          {Object.entries(apShapes).map(([shapeKey, shape]) => (
+                            <option key={shapeKey} value={shapeKey}>{shape.name}</option>
+                          ))}
+                        </select>
+
+                        {placements[key] && (
+                          <div className="preview-container">
+                            <svg viewBox="0 0 80 90" style={{ width: '100%', height: '64px' }}>
+                              <path
+                                d={apShapes[placements[key]].path}
+                                stroke={apShapes[placements[key]].color}
+                                strokeWidth="3"
+                                fill="none"
+                              />
+                            </svg>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="button-container">
+                  <button
+                    onClick={checkAnswers}
+                    disabled={!allPlaced}
+                    className="btn-primary"
+                  >
+                    Check Answers
+                  </button>
+                  <button
+                    onClick={reset}
+                    className="btn-secondary"
+                  >
+                    <RotateCcw size={18} />
+                    Reset
+                  </button>
+                </div>
+
+                {showAnswers && (
+                  <div className="findings-box">
+                    <div className="findings-header">
+                      <div className="findings-icon">
+                        <Info size={24} />
+                      </div>
+                      <div>
+                        <h4 className="findings-title">Key Study Findings:</h4>
+                        <ul className="findings-list">
+                          <li><strong>Baseline:</strong> APs become sharper in distal axons (~1.5ms vs ~1.7ms width)</li>
+                          <li><strong>High Frequency:</strong> Soma and proximal axons show AP broadening, but distal axons remain stable</li>
+                          <li><strong>Kv Channel Block:</strong> 4-AP causes greatest broadening in distal axons (95% increase)</li>
+                          <li><strong>Combined Effect:</strong> Blocking Kv channels removes the protection against frequency-dependent broadening</li>
+                          <li><strong>Function:</strong> Kv channels ensure AP fidelity and reliable signaling to presynaptic boutons</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        };
+
+        ReactDOM.render(<APShapeActivity />, document.getElementById('root'));
+    </script>
+</body>
+</html>
